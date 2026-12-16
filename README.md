@@ -58,7 +58,7 @@ Les fichiers se déposent tels quels sur n'importe quel hébergement statique en
 
 ## Revenir à une ancienne version de l'outil
 
-Chaque version est gardée dans l'onglet **Releases** du dépôt, avec son fichier `.html` prêt à ouvrir. La liste des changements est dans [CHANGELOG.md](CHANGELOG.md). Télécharge d'abord tes textes si tu changes de version.
+Chaque version est gardée dans le dossier [versions](versions), un fichier `.html` par version, prêt à ouvrir. La liste des changements est dans [CHANGELOG.md](CHANGELOG.md). Télécharge d'abord tes textes si tu changes de version.
 
 ## Développer
 
