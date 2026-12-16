@@ -1,6 +1,6 @@
 """Tests dans un vrai Chromium (caméra et micro simulés).
 Lancer : pip install playwright && playwright install chromium && python tests/test_teleprompteur.py [dossier_captures]"""
-import http.server, functools, os, sys, threading, time
+import http.server, functools, io, os, sys, threading, time, zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -49,7 +49,12 @@ with sync_playwright() as p:
 
     # Écriture
     shot(pg, '1-ecrire')
-    pg.click('#add'); pg.fill('#title', 'Essai <b>x</b>'); pg.fill('#src', '<img src=x onerror=alert(1)> Bonjour **toi**\n\n' + 'mot ' * 68)
+    same = "(()=>{const a=document.getElementById('hl'),b=document.getElementById('src');return [a.scrollHeight,b.scrollHeight,a.clientWidth,b.clientWidth]})()"
+    pg.click('#add'); ok('texte vide : modèles proposés', pg.is_visible('#models') and pg.is_disabled('#go')); shot(pg, '1b-vide')
+    pg.click('[data-model="1"]'); ok('modèle inséré, 1er trou sélectionné', pg.evaluate("(()=>{const t=document.getElementById('src');return t.value.slice(t.selectionStart,t.selectionEnd)})()") == '[date]' and pg.is_hidden('#models')); shot(pg, '1c-modele')
+    pg.fill('#src', ('Une phrase assez longue pour aller à la ligne, avec **un mot fort** et [une note].\n\n# Partie\n' * 30)); m = pg.evaluate(same); ok('couleurs alignées sur le texte saisi', abs(m[0] - m[1]) <= 1 and m[2] == m[3], m)
+    pg.evaluate("document.getElementById('src').scrollTop=400"); pg.wait_for_timeout(60); ok('couleurs : défilement suivi', pg.evaluate("document.getElementById('hl').scrollTop") == 400)
+    pg.click('#del'); pg.click('#add'); pg.fill('#title', 'Essai <b>x</b>'); pg.fill('#src', '<img src=x onerror=alert(1)> Bonjour **toi**\n\n' + 'mot ' * 68)
     pg.fill('#target', '1:00'); pg.press('#target', 'Tab')
     ok('durée visée : place restante', 'reste de la place' in pg.inner_text('#verdict'), pg.inner_text('#verdict'))
     pg.fill('#target', '0:10'); pg.press('#target', 'Tab'); ok('durée visée : trop long', 'Trop long' in pg.inner_text('#verdict'))
@@ -61,6 +66,16 @@ with sync_playwright() as p:
     ok('téléchargement du texte', d.value.suggested_filename.endswith('.txt'), d.value.suggested_filename)
     pg.set_input_files('#file', {'name': 'été.txt', 'mimeType': 'text/plain', 'buffer': 'Déjà vu à Noël'.encode('cp1252')})
     ok('import fichier Windows accentué', pg.input_value('#src') == 'Déjà vu à Noël' and pg.input_value('#title') == 'été')
+
+    buf = io.BytesIO(); z = zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED); z.writestr('[Content_Types].xml', '<x/>')
+    z.writestr('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Bonjour à </w:t></w:r><w:r><w:t>tous &amp; toutes</w:t></w:r></w:p><w:p><w:r><w:t>Fin</w:t></w:r></w:p></w:body></w:document>'); z.close()
+    pg.set_input_files('#file', {'name': 'Discours.docx', 'mimeType': 'application/octet-stream', 'buffer': buf.getvalue()}); pg.wait_for_timeout(200)
+    ok('import Word', pg.input_value('#src') == 'Bonjour à tous & toutes\n\nFin', pg.input_value('#src')); pg.click('#del')
+    pg.set_input_files('#file', {'name': 'faux.docx', 'mimeType': 'application/octet-stream', 'buffer': b'pas un zip' * 9}); pg.wait_for_timeout(200); ok('Word abîmé : message clair', 'Word' in pg.inner_text('#toast'))
+
+    pg.click('#add'); pg.fill('#title', 'Un titre vraiment très long pour vérifier la liste de gauche'); pg.fill('#src', 'un deux trois'); pg.evaluate("document.getElementById('src').setSelectionRange(3,7)"); pg.click('[data-wrap=note]'); a = pg.input_value('#src'); pg.keyboard.press('Control+z')
+    ok('bouton note, puis Ctrl+Z annule', a == 'un [deux] trois' and pg.input_value('#src') == 'un deux trois', [a, pg.input_value('#src')])
+    ok('titre long : reste dans la liste', pg.evaluate("document.querySelector('#list li').getBoundingClientRect().right<=document.getElementById('lib').getBoundingClientRect().right")); pg.click('#del')
 
     # Lecture minutée : 70 mots en 10 s
     pg.click('#list li:nth-child(2) button'); pg.click('#go')
@@ -88,12 +103,23 @@ with sync_playwright() as p:
     pg.evaluate("ear.onend()"); pg.wait_for_timeout(1000); ok("voix : relance l'écoute coupée", 'écoute' in pg.inner_text('#left'))
     pg.evaluate("ear.onerror({error:'not-allowed'})"); ok('voix : micro refusé expliqué', 'Autorise le micro' in pg.inner_text('#toast') and not etat(pg)['playing'])
     pg.click('#setBtn'); pg.check('[name=mode][value=wpm]'); pg.click('#setClose')
-    pg.click('#camBtn'); pg.wait_for_selector('#rec', state='visible'); pg.wait_for_timeout(500); pg.click('#rec'); pg.wait_for_timeout(2500); ok('témoin REC visible', pg.is_visible('#live')); shot(pg, '5-filmer')
-    pg.mouse.move(300, 300); pg.mouse.move(320, 320); pg.click('#rec'); pg.wait_for_selector('#clip[open]')
-    until(pg, "document.getElementById('clipV').readyState>0", 5); ok('vidéo lisible', pg.evaluate("document.getElementById('clipV').videoWidth") > 0); shot(pg, '6-video')
-    pg.click('#clipX'); ok('fermer sans enregistrer : avertit', pg.is_visible('#clip'))
-    with pg.expect_download() as d: pg.click('#clipDl')
-    ok('vidéo téléchargée', os.path.getsize(d.value.path()) > 10000, d.value.suggested_filename); pg.click('#clipX'); pg.click('#back')
+    pg.keyboard.press('e')
+    # Filmer en un geste, deux prises, vertical
+    pg.click('#goFilm'); pg.wait_for_selector('#rec', state='visible'); pg.wait_for_timeout(1500)
+    ok('niveau du micro visible et vivant', pg.is_visible('#mic') and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#mic b')).transform.slice(7))") > 0); shot(pg, '5-pret')
+    pg.click('#rec'); pg.wait_for_timeout(2600); ok('témoin REC visible', pg.is_visible('#live')); pg.mouse.move(300, 300); pg.mouse.move(320, 320); shot(pg, '5-filmer')
+    ok('pendant le film, impossible de quitter', pg.is_disabled('#back')); pg.click('#rec'); pg.wait_for_selector('#takes[open]')
+    until(pg, "document.getElementById('tV').readyState>0", 5); ok('prise 1 lisible', pg.evaluate("document.getElementById('tV').videoWidth") > 0)
+    pg.click('#tX'); pg.click('#setBtn'); pg.check('[name=format][value=vert]'); pg.click('#setClose'); pg.wait_for_timeout(150); shot(pg, '5-vertical')
+    f = pg.evaluate("(()=>{const r=document.getElementById('frame').getBoundingClientRect();return r.width/r.height})()"); ok('cadre vertical 9:16', abs(f - 9 / 16) < .01, f)
+    ok('vertical : le texte tient dans le cadre', pg.evaluate("[...document.querySelectorAll('#roll span')].every(e=>{const r=e.getBoundingClientRect(),f=document.getElementById('frame').getBoundingClientRect();return r.left>=f.left&&r.right<=f.right})"))
+    pg.click('#rec'); pg.wait_for_timeout(2500); pg.mouse.move(300, 300); pg.mouse.move(330, 320); pg.click('#rec'); pg.wait_for_selector('#takes[open]'); until(pg, "document.getElementById('tV').videoWidth>0", 5)
+    v = pg.evaluate("[document.getElementById('tV').videoWidth,document.getElementById('tV').videoHeight]"); ok('vidéo enregistrée en 9:16', abs(v[0] / v[1] - 9 / 16) < .02, v)
+    ok('deux prises gardées', pg.locator('#tList button').count() == 2); shot(pg, '6-prises')
+    with pg.expect_download() as d: pg.click('#tDl')
+    ok('prise téléchargée', os.path.getsize(d.value.path()) > 10000 and 'prise 2' in d.value.suggested_filename, d.value.suggested_filename)
+    pg.click('#tList button:first-child'); pg.click('#tDel'); ok('supprimer une prise non gardée : avertit', pg.locator('#tList button').count() == 2 and 'perdre' in pg.inner_text('#tInfo'))
+    pg.click('#tDel'); ok('puis supprime', pg.locator('#tList button').count() == 1); pg.click('#tX'); pg.click('#back')
     ok('caméra coupée en sortant', pg.evaluate("document.getElementById('cam').srcObject===null")); ok('aucune erreur (ordinateur)', not pg.errs, pg.errs)
 
     # Téléphone, portrait et paysage
@@ -101,7 +127,7 @@ with sync_playwright() as p:
         m = page(viewport={'width': w, 'height': hh}, has_touch=True, is_mobile=True, device_scale_factor=2)
         shot(m, f'7-{name}-ecrire'); wide = lambda: m.evaluate("[...document.querySelectorAll('button,input,textarea')].filter(e=>e.offsetParent).every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=W})".replace('W', str(w)))
         ok(f'{name} : rien ne déborde (écrire)', wide()); m.tap('#go'); ok(f'{name} : rien ne déborde (lire)', wide())
-        box = m.evaluate("[...document.querySelectorAll('#hudBot button')].filter(b=>b.offsetParent).every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=44})"); ok(f'{name} : boutons entiers et assez grands', box)
+        box = m.evaluate("[...document.querySelectorAll('#bar button')].filter(b=>b.offsetParent).every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=44})"); ok(f'{name} : boutons entiers et assez grands', box)
         shot(m, f'7-{name}-lire'); m.tap('#camBtn'); m.wait_for_selector('#rec', state='visible'); ok(f'{name} : caméra, rien ne déborde', wide()); shot(m, f'7-{name}-cam'); m.touchscreen.tap(w / 2, hh * .4); m.wait_for_timeout(300); ok(f'{name} : toucher lance le compte à rebours', m.is_visible('#count')); ok(f'{name} : aucune erreur', not m.errs, m.errs)
 
     # Double-clic sur le fichier, sans serveur

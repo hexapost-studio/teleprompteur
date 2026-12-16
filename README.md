@@ -7,21 +7,25 @@
 ## Utiliser
 
 1. Télécharge `index.html` et double-clique dessus. C'est tout l'outil, dans un seul fichier.
-2. Colle ton texte, puis touche **Lire ce texte**.
-3. Touche **Lecture** et regarde la ligne entre les deux flèches jaunes.
+2. Colle ton texte, ouvre un fichier (.txt, .md, Word .docx) ou pars d'un modèle.
+3. Touche **Lire**, ou **Me filmer** pour t'enregistrer en même temps.
 
-Place cette ligne le plus près possible de ta caméra (Réglages, « Hauteur de la ligne à lire ») : c'est ce qui évite le regard de côté.
+Regarde la ligne entre les deux flèches jaunes, et place-la tout près de ton objectif (Réglages, Regard). Ligne proche de l'objectif et colonne étroite : tes yeux bougent moins.
 
-Pour l'utiliser au téléphone avec la caméra, la page doit être ouverte par une adresse en `https` (voir « Mettre en ligne »).
+Pour filmer au téléphone, la page doit être ouverte par une adresse en `https` (voir « Mettre en ligne »).
+
+![Écran d'écriture](docs/ecrire.png)
 
 ## Ce qu'il fait
 
-- **Trois façons de défiler** : vitesse fixe en mots par minute, durée exacte (le texte finit à 1:00 pile si tu le demandes), ou suivi de la voix (essai).
+- **Trois façons de défiler** : vitesse fixe en mots par minute, durée exacte, ou suivi de la voix (essai).
 - **Durée visée** : l'outil dit combien de mots enlever ou ajouter.
-- **Caméra intégrée** : le texte s'affiche par-dessus l'image, mais pas dans la vidéo enregistrée.
+- **Taille selon la distance** : dis à quelle distance tu es de l'écran, le texte s'adapte.
+- **Caméra intégrée** : le texte s'affiche par-dessus l'image, mais pas dans la vidéo. Format de la caméra ou vertical 9:16.
+- **Niveau du micro** visible, avec une alerte si aucun son n'arrive.
+- **Plusieurs prises** gardées côte à côte, à revoir avant de télécharger la bonne.
 - **Miroir** gauche-droite et haut-bas pour les vitres de prompteur.
-- **Plusieurs textes**, gardés automatiquement dans le navigateur.
-- **Clavier et télécommandes** de présentation (Page haut, Page bas). La liste est dans **Aide**.
+- **Clavier et télécommandes** de présentation (Page haut, Page bas). La liste est dans **Aide et raccourcis**.
 
 ## Mise en forme du texte
 
@@ -41,6 +45,7 @@ Pour l'utiliser au téléphone avec la caméra, la page doit être ouverte par u
 
 - Testé automatiquement dans Chromium avec caméra et micro simulés. Safari, Firefox et les vrais iPhone restent à essayer à la main.
 - Le suivi de la voix n'est pas proposé par Firefox. Les chiffres (« 19 » dit « dix-neuf ») peuvent le retarder d'un ou deux mots.
+- Les prises disparaissent quand la page est fermée : télécharge celles que tu gardes.
 - Une très longue vidéo occupe beaucoup de mémoire : préfère des prises de quelques minutes.
 
 ## Mettre en ligne
@@ -58,4 +63,4 @@ python tests/test_teleprompteur.py
 
 ## Licence
 
-MIT, voir [LICENSE](LICENSE).
+MIT, voir [LICENSE](LICENSE). Police et icônes incluses : voir [LICENCES-TIERS.md](LICENCES-TIERS.md).

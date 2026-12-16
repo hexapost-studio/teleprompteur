@@ -5,4 +5,7 @@
 - Ne jamais mettre de vrai script (client, église, orateur) dans ce dépôt : il est destiné à devenir public.
 - Le texte de l'utilisateur ne passe jamais par `innerHTML`. Garder la politique CSP sans domaine externe.
 - Après toute modification : `python tests/test_teleprompteur.py`, puis regarder les captures (argument : dossier).
+- Design : texte au centre, textes à gauche, durée et actions à droite ; deux sorties (Lire, Me filmer) ; jaune = à accentuer et ligne à lire, rouge = filmer, bleu-gris = à ne pas lire. Références relevées : cerveau, `livrables/teleprompteur/references-design.md`.
+- Police et icônes sont incluses dans `index.html` (licences : `LICENCES-TIERS.md`). Pas d'emoji ni de caractère à la place d'une icône.
+- Le calque `#hl` doit garder exactement la même typographie que `#src`, sinon les couleurs se décalent du texte.
 - En cas de changement des fichiers en cache : augmenter `CACHE` dans `sw.js`.
