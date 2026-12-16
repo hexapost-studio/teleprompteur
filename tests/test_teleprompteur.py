@@ -39,13 +39,13 @@ with sync_playwright() as p:
         ok(f'durée « {s} »', pg.evaluate('s=>Teleprompteur.parseTime(s)', s) == v)
     ok('mots : notes et parties exclues', pg.evaluate("Teleprompteur.countWords('# Titre long\\n[ne pas lire ça] Bonjour **à tous** !\\n\\nFin.')") == 4)
     f = lambda script, heard, at: pg.evaluate('([s,h,a])=>Teleprompteur.follow(Teleprompteur.tokens(s),Teleprompteur.tokens(h),a)', [script, heard, at])
-    S = "Nous entrons dans une époque où il ne s'agit plus simplement de gagner mais de développer une véritable intelligence. Merci de votre écoute et à bientôt sur la chaîne."
-    ok('voix : avance', f(S, 'nous entrons dans une', 0) == 4, f(S, 'nous entrons dans une', 0))
-    ok('voix : mot mal entendu toléré', f(S, 'nous entrons dans un époque', 0) == 5, f(S, 'nous entrons dans un époque', 0))
+    S = "Nous marchons dans une forêt où il ne pleut presque plus depuis le début mais de grands arbres gardent une véritable fraîcheur. Merci de votre écoute et à bientôt sur la chaîne."
+    ok('voix : avance', f(S, 'nous marchons dans une', 0) == 4, f(S, 'nous marchons dans une', 0))
+    ok('voix : mot mal entendu toléré', f(S, 'nous marchons dans un forêt', 0) == 5, f(S, 'nous marchons dans un forêt', 0))
     ok('voix : hors sujet, ne bouge pas', f(S, 'attendez je cherche mes lunettes', 5) == 5)
     ok('voix : un petit mot ne fait pas sauter loin', f(S, 'de', 5) == 5, f(S, 'de', 5))
     ok('voix : phrase sautée, rattrape', f(S, 'merci de votre écoute', 5) == len(pg.evaluate('s=>Teleprompteur.tokens(s)', S.split(' et à')[0])))
-    ok('voix : phrase reprise, revient', f(S, 'nous entrons dans une époque', 9) == 5)
+    ok('voix : phrase reprise, revient', f(S, 'nous marchons dans une forêt', 9) == 5)
 
     # Écriture
     shot(pg, '1-ecrire')
