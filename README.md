@@ -4,7 +4,11 @@
 
 ![Écran de lecture](docs/lire.png)
 
+**[Ouvrir le téléprompteur](https://hexapost-studio.github.io/teleprompteur/)**
+
 ## Utiliser
+
+Ouvre le lien ci-dessus, ou garde l'outil chez toi :
 
 1. Télécharge `index.html` et double-clique dessus. C'est tout l'outil, dans un seul fichier.
 2. Colle ton texte, ouvre un fichier (.txt, .md, Word .docx) ou pars d'un modèle.
@@ -12,7 +16,7 @@
 
 Regarde la ligne entre les deux flèches jaunes, et place-la tout près de ton objectif (Réglages, Regard). Ligne proche de l'objectif et colonne étroite : tes yeux bougent moins.
 
-Pour filmer au téléphone, la page doit être ouverte par une adresse en `https` (voir « Mettre en ligne »).
+Pour filmer au téléphone, utilise le lien en ligne : la caméra demande une adresse en `https`.
 
 ![Écran d'écriture](docs/ecrire.png)
 
