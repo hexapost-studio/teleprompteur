@@ -77,6 +77,22 @@ with sync_playwright() as p:
     ok('bouton note, puis Ctrl+Z annule', a == 'un [deux] trois' and pg.input_value('#src') == 'un deux trois', [a, pg.input_value('#src')])
     ok('titre long : reste dans la liste', pg.evaluate("document.querySelector('#list li').getBoundingClientRect().right<=document.getElementById('lib').getBoundingClientRect().right")); pg.click('#del')
 
+    # Chercher, remplacer, versions
+    ok('recherche sans accents ni majuscules', pg.evaluate("Teleprompteur.search('Été, œuvre, ÉTÉ', 'ete')") == [0, 12])
+    pg.click('#add'); pg.fill('#src', 'Le salon ouvre samedi.\n\n' + 'Une ligne de texte.\n\n' * 40 + 'Viens au **SALON** avec [le plan du salon].'); pg.focus('#src'); pg.evaluate("document.getElementById('src').setSelectionRange(0,0)"); pg.keyboard.press('Control+f'); pg.keyboard.type('salon')
+    ok('recherche : compte', pg.inner_text('#fN') == '1 sur 3', pg.inner_text('#fN')); pg.keyboard.press('Enter'); pg.wait_for_timeout(80)
+    ok('recherche : va au résultat', pg.inner_text('#fN') == '2 sur 3' and pg.evaluate("document.getElementById('src').scrollTop") > 300); shot(pg, '8-chercher')
+    pg.fill('#fR', 'marché'); pg.click('#fOne'); ok('remplacer un', pg.input_value('#src').count('marché') == 1 and 'Viens au **marché**' in pg.input_value('#src') and pg.inner_text('#fN') == '2 sur 2', pg.inner_text('#fN'))
+    pg.click('#fAll'); ok('tout remplacer', pg.input_value('#src').count('marché') == 3 and pg.inner_text('#fN') == 'Aucun')
+    pg.keyboard.press('Escape') if pg.evaluate("document.getElementById('find').contains(document.activeElement)") else pg.click('#fX'); ok('recherche fermée, retour au texte', pg.is_hidden('#find') and pg.evaluate("document.activeElement.id") == 'src')
+    pg.keyboard.press('Control+z'); ok('Ctrl+Z annule tout le remplacement', pg.input_value('#src').count('marché') == 1)
+    pg.fill('#src', 'Presque tout effacé'); pg.click('#histBtn'); n = pg.locator('#hList button').count(); ok('version gardée avant un grand changement', n >= 2 and 'marché' in pg.inner_text('#hView'), n); shot(pg, '8-versions')
+    pg.click('#hBack'); ok('retour à une ancienne version', 'marché' in pg.input_value('#src')); pg.click('#histBtn'); ok('la version quittée est gardée aussi', 'Presque tout' in pg.inner_text('#hView'), pg.inner_text('#hView')[:40]); pg.click('#hist [data-close]')
+    pg.wait_for_timeout(350); pg.reload(); pg.click('#histBtn'); ok('versions gardées après rechargement', pg.locator('#hList button').count() >= 3); pg.click('#hist [data-close]')
+    for k in range(5): pg.click('#add'); pg.fill('#title', f'Texte {k}'); pg.fill('#src', f'contenu {k}')
+    pg.fill('#filter', 'texte 3'); ok('filtrer mes textes', pg.locator('#list li').count() == 1); pg.fill('#filter', '')
+    for k in range(6): pg.click('#del')
+
     # Lecture minutée : 70 mots en 10 s
     pg.click('#list li:nth-child(2) button'); pg.click('#go')
     ok('aucun HTML exécuté depuis le texte', pg.locator('#roll img').count() == 0)
@@ -103,7 +119,12 @@ with sync_playwright() as p:
     pg.evaluate("ear.onend()"); pg.wait_for_timeout(1000); ok("voix : relance l'écoute coupée", 'écoute' in pg.inner_text('#left'))
     pg.evaluate("ear.onerror({error:'not-allowed'})"); ok('voix : micro refusé expliqué', 'Autorise le micro' in pg.inner_text('#toast') and not etat(pg)['playing'])
     pg.click('#setBtn'); pg.check('[name=mode][value=wpm]'); pg.click('#setClose')
-    pg.keyboard.press('e')
+    # Minuteur, modifier en place, reprendre
+    pg.keyboard.press('t'); ok('minuteur masqué (touche T)', pg.is_hidden('#clock') and pg.is_hidden('#left')); pg.keyboard.press('t'); ok('minuteur remis', pg.is_visible('#clock'))
+    pg.keyboard.press('2'); pg.keyboard.press('ArrowRight'); w = pg.evaluate("(()=>{const y=document.getElementById('mark').getBoundingClientRect();return [...document.querySelectorAll('#roll p span:not(.note)')].find(e=>e.getBoundingClientRect().bottom>y.top+20).textContent})()"); p0 = etat(pg)['pos']
+    pg.keyboard.press('e'); sel = pg.evaluate("(()=>{const t=document.getElementById('src');return t.value.slice(t.selectionStart,t.selectionEnd)})()"); ok('modifier : curseur sur le mot lu', sel == w and len(sel) > 0, [sel, w])
+    pg.click('#go'); ok('reprendre proposé, départ du début', etat(pg)['pos'] == 0 and 'Reprendre' in pg.inner_text('#toast')); pg.click('#toast button'); ok('reprise au même endroit', abs(etat(pg)['pos'] - p0) < 130 and etat(pg)['pos'] > 0, [etat(pg)['pos'], p0])
+    pg.keyboard.press('r'); pg.keyboard.press('e')
     # Filmer en un geste, deux prises, vertical
     pg.click('#goFilm'); pg.wait_for_selector('#rec', state='visible'); pg.wait_for_timeout(1500)
     ok('niveau du micro visible et vivant', pg.is_visible('#mic') and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#mic b')).transform.slice(7))") > 0); shot(pg, '5-pret')

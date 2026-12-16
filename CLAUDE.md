@@ -9,3 +9,5 @@
 - Police et icônes sont incluses dans `index.html` (licences : `LICENCES-TIERS.md`). Pas d'emoji ni de caractère à la place d'une icône.
 - Le calque `#hl` doit garder exactement la même typographie que `#src`, sinon les couleurs se décalent du texte.
 - En cas de changement des fichiers en cache : augmenter `CACHE` dans `sw.js`.
+- À chaque version : compléter `CHANGELOG.md`, poser une étiquette `vX.Y.Z` et publier une release avec `index.html` en pièce jointe. Ne jamais supprimer une ancienne étiquette.
+- Ne pas changer la clé de stockage `teleprompteur.v1` ni le format des textes sans reprise des anciens : les textes des utilisateurs y sont.

@@ -24,6 +24,10 @@ Pour filmer au téléphone, la page doit être ouverte par une adresse en `https
 - **Caméra intégrée** : le texte s'affiche par-dessus l'image, mais pas dans la vidéo. Format de la caméra ou vertical 9:16.
 - **Niveau du micro** visible, avec une alerte si aucun son n'arrive.
 - **Plusieurs prises** gardées côte à côte, à revoir avant de télécharger la bonne.
+- **Minuteur** à afficher ou masquer (touche T).
+- **Chercher et remplacer** dans le texte (Ctrl ou Cmd + F), sans se soucier des accents ni des majuscules.
+- **Modifier pendant la lecture** : « Texte » ouvre l'éditeur sur le mot où tu t'es arrêté, puis tu peux reprendre au même endroit.
+- **Anciennes versions** : les 30 dernières versions de chaque texte sont gardées, et tu peux revenir à l'une d'elles.
 - **Miroir** gauche-droite et haut-bas pour les vitres de prompteur.
 - **Clavier et télécommandes** de présentation (Page haut, Page bas). La liste est dans **Aide et raccourcis**.
 
@@ -51,6 +55,10 @@ Pour filmer au téléphone, la page doit être ouverte par une adresse en `https
 ## Mettre en ligne
 
 Les fichiers se déposent tels quels sur n'importe quel hébergement statique en `https`. Avec GitHub Pages : Settings, Pages, branche `main`, dossier racine. Ouvert par une adresse en `https`, l'outil s'installe sur l'écran d'accueil et marche hors ligne.
+
+## Revenir à une ancienne version de l'outil
+
+Chaque version est gardée dans l'onglet **Releases** du dépôt, avec son fichier `.html` prêt à ouvrir. La liste des changements est dans [CHANGELOG.md](CHANGELOG.md). Télécharge d'abord tes textes si tu changes de version.
 
 ## Développer
 

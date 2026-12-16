@@ -65,6 +65,19 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #tools .btn{font-size:15px;padding:0 10px;font-weight:500}
 #tools [data-wrap=mark] span{background:var(--mark);padding:0 4px;border-radius:3px}
 #tools [data-wrap=note] span{color:var(--cue)}
+#tools .sp{flex:1}
+#find{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px clamp(10px,2.6vw,32px);background:var(--paper);border-bottom:1px solid var(--line)}
+#find div{display:flex;gap:4px;align-items:center;flex:1 1 260px;min-width:0}
+#find input,#filter{flex:1;min-width:0;width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 12px}
+#find output{min-width:62px;text-align:center;color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums} #find .bare{padding:0 10px}
+#filter{flex:none;margin-top:8px}
+::highlight(trouve){background:#b9dcf7} ::highlight(ici){background:#1f5fd0;color:#fff}
+#hBox{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;height:min(46vh,420px)}
+#hList{overflow:auto;display:grid;gap:2px;align-content:start;padding:3px}
+#hList button{border:0;background:none;border-radius:8px;text-align:left;padding:7px 12px;min-height:48px;line-height:1.25} #hList button:hover{background:#e6eae7}
+#hList small{display:block;color:var(--soft)} #hList [aria-pressed=true]{background:var(--ink)!important;color:#fff} #hList [aria-pressed=true] small{color:#d5dadd}
+#hView{overflow:auto;white-space:pre-wrap;overflow-wrap:break-word;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+#read.notime #clock,#read.notime #left,#read.notime #prog{display:none}
 #pad{position:relative;flex:1;min-height:0}
 #hl,#src{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;padding:22px clamp(14px,3vw,36px) 40px;font:400 19px/1.65 var(--ui);letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;overflow-y:scroll;tab-size:2}
 #hl{overflow:hidden scroll;pointer-events:none;scrollbar-color:transparent transparent}
@@ -174,7 +187,8 @@ dialog video{width:100%;height:46vh;object-fit:contain;background:#000;border-ra
   #lib.open{display:flex}
   #head{padding:10px 12px 0;padding-top:max(10px,env(safe-area-inset-top))} #title{font-size:21px}
   #tools{padding:4px 4px 6px;flex-wrap:nowrap;gap:0} #tools .btn{padding:0 8px;gap:6px}
-  #tools .i{width:18px;height:18px}
+  #tools [data-wrap] .i,#findBtn span,#histBtn span{display:none} #findBtn,#histBtn{min-width:44px}
+  #find div{flex-basis:100%} #hBox{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,2fr) minmax(0,3fr);height:56dvh}
   #hl,#src{padding-top:16px;font-size:18px}
   #out{border:0;border-top:1px solid var(--line);padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:12px;overflow:visible;max-height:70dvh}
   #dur{order:0;align-items:center} #nTime{font-size:30px} #moreBtn{margin-left:auto}
@@ -191,7 +205,7 @@ dialog video{width:100%;height:46vh;object-fit:contain;background:#000;border-ra
   #bar #play,#bar #rec{flex-grow:1.6;font-size:15px;gap:6px} #bar #step{flex-grow:2} #bar #step button{flex:1;min-width:44px!important}
   #toast{bottom:calc(136px + env(safe-area-inset-bottom))}
 }
-@media(max-width:350px){#tools .i{display:none} #tools .btn{padding:0 10px} #bar button{font-size:12px} #bar #play,#bar #rec{font-size:14px;gap:4px}}
+@media(max-width:350px){#tools{flex-wrap:wrap} #tools .sp{flex-basis:100%} #tools .btn{padding:0 8px} #bar button{font-size:12px} #bar #play,#bar #rec{font-size:14px;gap:4px}}
 @media(max-height:480px){#bar button{min-height:44px;gap:2px} #bar{padding:4px;bottom:6px} #bar .i{width:18px;height:18px}}
 @media(prefers-reduced-motion:reduce){#bar{transition:none}}
 @media(forced-colors:active){#src{color:CanvasText} #hl{visibility:hidden}}
@@ -199,13 +213,14 @@ dialog video{width:100%;height:46vh;object-fit:contain;background:#000;border-ra
 </head>
 <body>
 <!-- Icônes Phosphor, licence MIT, voir LICENCES-TIERS.md -->
-<svg hidden aria-hidden="true"><symbol id="i-arrow-counter-clockwise" viewBox="0 0 256 256"><path d="M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z"/></symbol><symbol id="i-bookmark-simple" viewBox="0 0 256 256"><path d="M184,28H72A20,20,0,0,0,52,48V224a12,12,0,0,0,18.36,10.18l57.63-36,57.65,36A12,12,0,0,0,204,224V48A20,20,0,0,0,184,28Zm-4,174.35-45.65-28.53a12,12,0,0,0-12.72,0L76,202.35V52H180Z"/></symbol><symbol id="i-download-simple" viewBox="0 0 256 256"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"/></symbol><symbol id="i-eye-slash" viewBox="0 0 256 256"><path d="M56.88,31.93A12,12,0,1,0,39.12,48.07l16,17.65C20.67,88.66,5.72,121.58,5,123.13a12.08,12.08,0,0,0,0,9.75c.37.82,9.13,20.26,28.49,39.61C59.37,198.34,92,212,128,212a131.34,131.34,0,0,0,51-10l20.09,22.1a12,12,0,0,0,17.76-16.14ZM128,188c-29.59,0-55.47-10.73-76.91-31.88A130.69,130.69,0,0,1,29.52,128c5.27-9.31,18.79-29.9,42-44.29l90.09,99.11A109.33,109.33,0,0,1,128,188Zm123-55.12c-.36.81-9,20-28,39.16a12,12,0,1,1-17-16.9A130.48,130.48,0,0,0,226.48,128a130.36,130.36,0,0,0-21.57-28.12C183.46,78.73,157.59,68,128,68c-3.35,0-6.7.14-10,.42a12,12,0,1,1-2-23.91c3.93-.34,8-.51,12-.51,36,0,68.63,13.67,94.49,39.52,19.35,19.35,28.11,38.8,28.48,39.61A12.08,12.08,0,0,1,251,132.88Z"/></symbol><symbol id="i-film-strip" viewBox="0 0 256 256"><path d="M216,36H40A20,20,0,0,0,20,56V200a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A20,20,0,0,0,216,36ZM44,100h72v56H44Zm96-24V60h24V76Zm-24,0H92V60h24Zm0,104v16H92V180Zm24,0h24v16H140Zm0-24V100h72v56Zm72-80H188V60h24ZM68,60V76H44V60ZM44,180H68v16H44Zm144,16V180h24v16Z"/></symbol><symbol id="i-folder-open" viewBox="0 0 256 256"><path d="M248.23,112.31A20,20,0,0,0,232,104H220V88a20,20,0,0,0-20-20H132L105.34,48a20.12,20.12,0,0,0-12-4H40A20,20,0,0,0,20,64V208a12,12,0,0,0,12,12H211.1a12,12,0,0,0,11.33-8l28.49-81.47.06-.17A20,20,0,0,0,248.23,112.31ZM92,68l28.8,21.6A12,12,0,0,0,128,92h68v12H69.77a20,20,0,0,0-18.94,13.58L44,137.15V68ZM202.59,196H48.89l23.72-68H226.37Z"/></symbol><symbol id="i-gear-six" viewBox="0 0 256 256"><path d="M128,76a52,52,0,1,0,52,52A52.06,52.06,0,0,0,128,76Zm0,80a28,28,0,1,1,28-28A28,28,0,0,1,128,156Zm113.86-49.57A12,12,0,0,0,236,98.34L208.21,82.49l-.11-31.31a12,12,0,0,0-4.25-9.12,116,116,0,0,0-38-21.41,12,12,0,0,0-9.68.89L128,37.27,99.83,21.53a12,12,0,0,0-9.7-.9,116.06,116.06,0,0,0-38,21.47,12,12,0,0,0-4.24,9.1l-.14,31.34L20,98.35a12,12,0,0,0-5.85,8.11,110.7,110.7,0,0,0,0,43.11A12,12,0,0,0,20,157.66l27.82,15.85.11,31.31a12,12,0,0,0,4.25,9.12,116,116,0,0,0,38,21.41,12,12,0,0,0,9.68-.89L128,218.73l28.14,15.74a12,12,0,0,0,9.7.9,116.06,116.06,0,0,0,38-21.47,12,12,0,0,0,4.24-9.1l.14-31.34,27.81-15.81a12,12,0,0,0,5.85-8.11A110.7,110.7,0,0,0,241.86,106.43Zm-22.63,33.18-26.88,15.28a11.94,11.94,0,0,0-4.55,4.59c-.54,1-1.11,1.93-1.7,2.88a12,12,0,0,0-1.83,6.31L184.13,199a91.83,91.83,0,0,1-21.07,11.87l-27.15-15.19a12,12,0,0,0-5.86-1.53h-.29c-1.14,0-2.3,0-3.44,0a12.08,12.08,0,0,0-6.14,1.51L93,210.82A92.27,92.27,0,0,1,71.88,199l-.11-30.24a12,12,0,0,0-1.83-6.32c-.58-.94-1.16-1.91-1.7-2.88A11.92,11.92,0,0,0,63.7,155L36.8,139.63a86.53,86.53,0,0,1,0-23.24l26.88-15.28a12,12,0,0,0,4.55-4.58c.54-1,1.11-1.94,1.7-2.89a12,12,0,0,0,1.83-6.31L71.87,57A91.83,91.83,0,0,1,92.94,45.17l27.15,15.19a11.92,11.92,0,0,0,6.15,1.52c1.14,0,2.3,0,3.44,0a12.08,12.08,0,0,0,6.14-1.51L163,45.18A92.27,92.27,0,0,1,184.12,57l.11,30.24a12,12,0,0,0,1.83,6.32c.58.94,1.16,1.91,1.7,2.88A11.92,11.92,0,0,0,192.3,101l26.9,15.33A86.53,86.53,0,0,1,219.23,139.61Z"/></symbol><symbol id="i-highlighter" viewBox="0 0 256 256"><path d="M252.49,107.51a12,12,0,0,0-17,0L192,151,113,72l43.52-43.51a12,12,0,0,0-17-17L93.17,57.86a20,20,0,0,0-4.72,20.72L69.17,97.86a20,20,0,0,0,0,28.28L71,128,15.51,183.51a12,12,0,0,0,4.7,19.87l72,24A11.8,11.8,0,0,0,96,228a12,12,0,0,0,8.49-3.52L136,193l1.86,1.86a20,20,0,0,0,28.28,0l19.27-19.27a20.27,20.27,0,0,0,6.59,1.13,19.86,19.86,0,0,0,14.14-5.86l46.35-46.34A12,12,0,0,0,252.49,107.51ZM92.76,202.27,46.21,186.76,88,145l31,31ZM152,175,96.49,119.52h0L89,112l15-15,63,63Z"/></symbol><symbol id="i-list" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"/></symbol><symbol id="i-microphone" viewBox="0 0 256 256"><path d="M128,180a52.06,52.06,0,0,0,52-52V64A52,52,0,0,0,76,64v64A52.06,52.06,0,0,0,128,180ZM100,64a28,28,0,0,1,56,0v64a28,28,0,0,1-56,0Zm40,155.22V240a12,12,0,0,1-24,0V219.22A92.14,92.14,0,0,1,36,128a12,12,0,0,1,24,0,68,68,0,0,0,136,0,12,12,0,0,1,24,0A92.14,92.14,0,0,1,140,219.22Z"/></symbol><symbol id="i-minus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z"/></symbol><symbol id="i-pause" viewBox="0 0 256 256"><path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/></symbol><symbol id="i-pencil-simple" viewBox="0 0 256 256"><path d="M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39ZM192,103,153,64l18.34-18.34,39,39Z"/></symbol><symbol id="i-play" viewBox="0 0 256 256"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></symbol><symbol id="i-plus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol><symbol id="i-question" viewBox="0 0 256 256"><path d="M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z"/></symbol><symbol id="i-trash" viewBox="0 0 256 256"><path d="M216,48H180V36A28,28,0,0,0,152,8H104A28,28,0,0,0,76,36V48H40a12,12,0,0,0,0,24h4V208a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V72h4a12,12,0,0,0,0-24ZM100,36a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V48H100Zm88,168H68V72H188ZM116,104v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Zm48,0v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Z"/></symbol><symbol id="i-video-camera" viewBox="0 0 256 256"><path d="M249.45,69.31a12,12,0,0,0-12.51,1L212,88.43V72a20,20,0,0,0-20-20H32A20,20,0,0,0,12,72V184a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V167.57l24.94,18.14A12,12,0,0,0,256,176V80A12,12,0,0,0,249.45,69.31ZM188,180H36V76H188Zm44-27.57-20-14.54V118.11l20-14.54Z"/></symbol><symbol id="i-x" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol></svg>
+<svg hidden aria-hidden="true"><symbol id="i-magnifying-glass" viewBox="0 0 256 256"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"/></symbol><symbol id="i-clock-counter-clockwise" viewBox="0 0 256 256"><path d="M140,80v41.21l34.17,20.5a12,12,0,1,1-12.34,20.58l-40-24A12,12,0,0,1,116,128V80a12,12,0,0,1,24,0ZM128,28A99.38,99.38,0,0,0,57.24,57.34c-4.69,4.74-9,9.37-13.24,14V64a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H72a12,12,0,0,0,0-24H57.77C63,86,68.37,80.22,74.26,74.26a76,76,0,1,1,1.58,109,12,12,0,0,0-16.48,17.46A100,100,0,1,0,128,28Z"/></symbol><symbol id="i-caret-up" viewBox="0 0 256 256"><path d="M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z"/></symbol><symbol id="i-caret-down" viewBox="0 0 256 256"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></symbol><symbol id="i-arrow-counter-clockwise" viewBox="0 0 256 256"><path d="M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z"/></symbol><symbol id="i-bookmark-simple" viewBox="0 0 256 256"><path d="M184,28H72A20,20,0,0,0,52,48V224a12,12,0,0,0,18.36,10.18l57.63-36,57.65,36A12,12,0,0,0,204,224V48A20,20,0,0,0,184,28Zm-4,174.35-45.65-28.53a12,12,0,0,0-12.72,0L76,202.35V52H180Z"/></symbol><symbol id="i-download-simple" viewBox="0 0 256 256"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"/></symbol><symbol id="i-eye-slash" viewBox="0 0 256 256"><path d="M56.88,31.93A12,12,0,1,0,39.12,48.07l16,17.65C20.67,88.66,5.72,121.58,5,123.13a12.08,12.08,0,0,0,0,9.75c.37.82,9.13,20.26,28.49,39.61C59.37,198.34,92,212,128,212a131.34,131.34,0,0,0,51-10l20.09,22.1a12,12,0,0,0,17.76-16.14ZM128,188c-29.59,0-55.47-10.73-76.91-31.88A130.69,130.69,0,0,1,29.52,128c5.27-9.31,18.79-29.9,42-44.29l90.09,99.11A109.33,109.33,0,0,1,128,188Zm123-55.12c-.36.81-9,20-28,39.16a12,12,0,1,1-17-16.9A130.48,130.48,0,0,0,226.48,128a130.36,130.36,0,0,0-21.57-28.12C183.46,78.73,157.59,68,128,68c-3.35,0-6.7.14-10,.42a12,12,0,1,1-2-23.91c3.93-.34,8-.51,12-.51,36,0,68.63,13.67,94.49,39.52,19.35,19.35,28.11,38.8,28.48,39.61A12.08,12.08,0,0,1,251,132.88Z"/></symbol><symbol id="i-film-strip" viewBox="0 0 256 256"><path d="M216,36H40A20,20,0,0,0,20,56V200a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A20,20,0,0,0,216,36ZM44,100h72v56H44Zm96-24V60h24V76Zm-24,0H92V60h24Zm0,104v16H92V180Zm24,0h24v16H140Zm0-24V100h72v56Zm72-80H188V60h24ZM68,60V76H44V60ZM44,180H68v16H44Zm144,16V180h24v16Z"/></symbol><symbol id="i-folder-open" viewBox="0 0 256 256"><path d="M248.23,112.31A20,20,0,0,0,232,104H220V88a20,20,0,0,0-20-20H132L105.34,48a20.12,20.12,0,0,0-12-4H40A20,20,0,0,0,20,64V208a12,12,0,0,0,12,12H211.1a12,12,0,0,0,11.33-8l28.49-81.47.06-.17A20,20,0,0,0,248.23,112.31ZM92,68l28.8,21.6A12,12,0,0,0,128,92h68v12H69.77a20,20,0,0,0-18.94,13.58L44,137.15V68ZM202.59,196H48.89l23.72-68H226.37Z"/></symbol><symbol id="i-gear-six" viewBox="0 0 256 256"><path d="M128,76a52,52,0,1,0,52,52A52.06,52.06,0,0,0,128,76Zm0,80a28,28,0,1,1,28-28A28,28,0,0,1,128,156Zm113.86-49.57A12,12,0,0,0,236,98.34L208.21,82.49l-.11-31.31a12,12,0,0,0-4.25-9.12,116,116,0,0,0-38-21.41,12,12,0,0,0-9.68.89L128,37.27,99.83,21.53a12,12,0,0,0-9.7-.9,116.06,116.06,0,0,0-38,21.47,12,12,0,0,0-4.24,9.1l-.14,31.34L20,98.35a12,12,0,0,0-5.85,8.11,110.7,110.7,0,0,0,0,43.11A12,12,0,0,0,20,157.66l27.82,15.85.11,31.31a12,12,0,0,0,4.25,9.12,116,116,0,0,0,38,21.41,12,12,0,0,0,9.68-.89L128,218.73l28.14,15.74a12,12,0,0,0,9.7.9,116.06,116.06,0,0,0,38-21.47,12,12,0,0,0,4.24-9.1l.14-31.34,27.81-15.81a12,12,0,0,0,5.85-8.11A110.7,110.7,0,0,0,241.86,106.43Zm-22.63,33.18-26.88,15.28a11.94,11.94,0,0,0-4.55,4.59c-.54,1-1.11,1.93-1.7,2.88a12,12,0,0,0-1.83,6.31L184.13,199a91.83,91.83,0,0,1-21.07,11.87l-27.15-15.19a12,12,0,0,0-5.86-1.53h-.29c-1.14,0-2.3,0-3.44,0a12.08,12.08,0,0,0-6.14,1.51L93,210.82A92.27,92.27,0,0,1,71.88,199l-.11-30.24a12,12,0,0,0-1.83-6.32c-.58-.94-1.16-1.91-1.7-2.88A11.92,11.92,0,0,0,63.7,155L36.8,139.63a86.53,86.53,0,0,1,0-23.24l26.88-15.28a12,12,0,0,0,4.55-4.58c.54-1,1.11-1.94,1.7-2.89a12,12,0,0,0,1.83-6.31L71.87,57A91.83,91.83,0,0,1,92.94,45.17l27.15,15.19a11.92,11.92,0,0,0,6.15,1.52c1.14,0,2.3,0,3.44,0a12.08,12.08,0,0,0,6.14-1.51L163,45.18A92.27,92.27,0,0,1,184.12,57l.11,30.24a12,12,0,0,0,1.83,6.32c.58.94,1.16,1.91,1.7,2.88A11.92,11.92,0,0,0,192.3,101l26.9,15.33A86.53,86.53,0,0,1,219.23,139.61Z"/></symbol><symbol id="i-highlighter" viewBox="0 0 256 256"><path d="M252.49,107.51a12,12,0,0,0-17,0L192,151,113,72l43.52-43.51a12,12,0,0,0-17-17L93.17,57.86a20,20,0,0,0-4.72,20.72L69.17,97.86a20,20,0,0,0,0,28.28L71,128,15.51,183.51a12,12,0,0,0,4.7,19.87l72,24A11.8,11.8,0,0,0,96,228a12,12,0,0,0,8.49-3.52L136,193l1.86,1.86a20,20,0,0,0,28.28,0l19.27-19.27a20.27,20.27,0,0,0,6.59,1.13,19.86,19.86,0,0,0,14.14-5.86l46.35-46.34A12,12,0,0,0,252.49,107.51ZM92.76,202.27,46.21,186.76,88,145l31,31ZM152,175,96.49,119.52h0L89,112l15-15,63,63Z"/></symbol><symbol id="i-list" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"/></symbol><symbol id="i-microphone" viewBox="0 0 256 256"><path d="M128,180a52.06,52.06,0,0,0,52-52V64A52,52,0,0,0,76,64v64A52.06,52.06,0,0,0,128,180ZM100,64a28,28,0,0,1,56,0v64a28,28,0,0,1-56,0Zm40,155.22V240a12,12,0,0,1-24,0V219.22A92.14,92.14,0,0,1,36,128a12,12,0,0,1,24,0,68,68,0,0,0,136,0,12,12,0,0,1,24,0A92.14,92.14,0,0,1,140,219.22Z"/></symbol><symbol id="i-minus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z"/></symbol><symbol id="i-pause" viewBox="0 0 256 256"><path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/></symbol><symbol id="i-pencil-simple" viewBox="0 0 256 256"><path d="M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39ZM192,103,153,64l18.34-18.34,39,39Z"/></symbol><symbol id="i-play" viewBox="0 0 256 256"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></symbol><symbol id="i-plus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol><symbol id="i-question" viewBox="0 0 256 256"><path d="M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z"/></symbol><symbol id="i-trash" viewBox="0 0 256 256"><path d="M216,48H180V36A28,28,0,0,0,152,8H104A28,28,0,0,0,76,36V48H40a12,12,0,0,0,0,24h4V208a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V72h4a12,12,0,0,0,0-24ZM100,36a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V48H100Zm88,168H68V72H188ZM116,104v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Zm48,0v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Z"/></symbol><symbol id="i-video-camera" viewBox="0 0 256 256"><path d="M249.45,69.31a12,12,0,0,0-12.51,1L212,88.43V72a20,20,0,0,0-20-20H32A20,20,0,0,0,12,72V184a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V167.57l24.94,18.14A12,12,0,0,0,256,176V80A12,12,0,0,0,249.45,69.31ZM188,180H36V76H188Zm44-27.57-20-14.54V118.11l20-14.54Z"/></symbol><symbol id="i-x" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol></svg>
 <main id="write">
   <nav id="lib" aria-label="Mes textes">
     <header><h1><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#14171a"/><rect x="136" y="136" width="240" height="40" rx="20" fill="#8b9299"/><rect x="136" y="340" width="180" height="40" rx="20" fill="#8b9299"/><rect x="136" y="230" width="240" height="52" rx="26" fill="#ffd83d"/></svg>Téléprompteur</h1><button class="btn bare" id="libX"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg> Fermer</button></header>
     <button class="btn" id="add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Nouveau texte</button>
     <button class="btn bare" id="imp"><svg class="i" aria-hidden="true"><use href="#i-folder-open"/></svg> Ouvrir un fichier</button>
     <input type="file" id="file" accept=".txt,.md,.docx,text/plain,text/markdown" hidden>
+    <input id="filter" type="search" aria-label="Filtrer mes textes" placeholder="Trouver un texte" autocomplete="off" hidden>
     <ul id="list"></ul>
     <p>Tes textes restent dans ce navigateur, sur cet appareil. Télécharge ceux que tu veux garder ailleurs.</p>
     <button class="btn bare" id="helpBtn"><svg class="i" aria-hidden="true"><use href="#i-question"/></svg> Aide et raccourcis</button>
@@ -221,6 +236,13 @@ dialog video{width:100%;height:46vh;object-fit:contain;background:#000;border-ra
       <button class="btn bare" data-wrap="mark"><svg class="i" aria-hidden="true"><use href="#i-highlighter"/></svg> <span>Accentuer</span></button>
       <button class="btn bare" data-wrap="note"><svg class="i" aria-hidden="true"><use href="#i-eye-slash"/></svg> <span>À ne pas lire</span></button>
       <button class="btn bare" data-wrap="part"><svg class="i" aria-hidden="true"><use href="#i-bookmark-simple"/></svg> Partie</button>
+      <span class="sp"></span>
+      <button class="btn bare" id="findBtn" aria-label="Chercher dans le texte" aria-expanded="false" aria-controls="find"><svg class="i" aria-hidden="true"><use href="#i-magnifying-glass"/></svg> <span>Chercher</span></button>
+      <button class="btn bare" id="histBtn" aria-label="Anciennes versions"><svg class="i" aria-hidden="true"><use href="#i-clock-counter-clockwise"/></svg> <span>Versions</span></button>
+    </div>
+    <div id="find" role="search" hidden>
+      <div><input id="fQ" type="text" aria-label="Chercher" placeholder="Chercher" autocomplete="off" spellcheck="false"><output id="fN" role="status"></output><button class="btn bare" id="fUp" aria-label="Résultat précédent"><svg class="i" aria-hidden="true"><use href="#i-caret-up"/></svg></button><button class="btn bare" id="fDn" aria-label="Résultat suivant"><svg class="i" aria-hidden="true"><use href="#i-caret-down"/></svg></button><button class="btn bare" id="fX" aria-label="Fermer la recherche"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div><input id="fR" type="text" aria-label="Remplacer par" placeholder="Remplacer par" autocomplete="off"><button class="btn" id="fOne">Remplacer</button><button class="btn" id="fAll">Tout</button></div>
     </div>
     <div id="pad">
       <div id="hl" aria-hidden="true"></div>
@@ -284,6 +306,7 @@ dialog video{width:100%;height:46vh;object-fit:contain;background:#000;border-ra
     <p class="hint">La vidéo reste sur ton appareil. Le texte n'apparaît pas dessus.</p>
     <h3>Affichage</h3>
     <div class="row"><span class="t"><label for="sCount">Compte à rebours</label><output></output></span><input type="range" id="sCount" data-k="count" data-u=" s" min="0" max="10" step="1"></div>
+    <label class="chk"><input type="checkbox" data-k="timer">Afficher le minuteur (temps passé et restant)</label>
     <label class="chk"><input type="checkbox" data-k="notes">Afficher les notes à ne pas lire</label>
     <label class="chk"><input type="checkbox" data-k="center">Centrer le texte</label>
     <label class="chk"><input type="checkbox" data-k="mx">Miroir gauche-droite (vitre de prompteur)</label>
@@ -300,6 +323,7 @@ dialog video{width:100%;height:46vh;object-fit:contain;background:#000;border-ra
     <dt>**mot**</dt><dd>en jaune, à accentuer</dd>
     <dt>[regarder la caméra]</dt><dd>note à ne pas lire, non comptée</dd>
     <dt># Introduction</dt><dd>début d'une partie, à ne pas lire</dd>
+    <dt>Ctrl ou Cmd + F</dt><dd>chercher et remplacer</dd>
   </dl>
   <h3>Pendant la lecture</h3>
   <dl>
@@ -312,11 +336,18 @@ dialog video{width:100%;height:46vh;object-fit:contain;background:#000;border-ra
     <dt>L, Maj + L</dt><dd>texte plus large, plus étroit</dd>
     <dt>G, Maj + G</dt><dd>ligne à lire plus bas, plus haut</dd>
     <dt>M, V</dt><dd>miroir gauche-droite, miroir haut-bas</dd>
-    <dt>N</dt><dd>afficher ou masquer les notes</dd>
+    <dt>N, T</dt><dd>afficher ou masquer les notes, le minuteur</dd>
     <dt>F</dt><dd>plein écran</dd>
     <dt>E, Échap</dt><dd>revenir au texte</dd>
   </dl>
   <div class="acts"><button class="btn main" data-close>Fermer</button></div>
+</dialog>
+
+<dialog id="hist" aria-labelledby="histT">
+  <h2 id="histT">Anciennes versions</h2>
+  <p>Une version est gardée à chaque lecture, avant un grand changement et pendant que tu écris. Les 30 dernières sont conservées.</p>
+  <div id="hBox"><div id="hList" role="group" aria-label="Choisir une version"></div><div id="hView" tabindex="0" aria-label="Aperçu de la version"></div></div>
+  <div class="acts"><button class="btn main" id="hBack">Revenir à cette version</button><button class="btn" id="hKeep">Garder la version actuelle</button><button class="btn bare" data-close>Fermer</button></div>
 </dialog>
 
 <dialog id="takes" aria-labelledby="takesT">
@@ -345,18 +376,29 @@ function parseTime(s) {
   m = s.match(/^(\d{1,4})s?$/);
   return m ? +m[1] : 0;
 }
-// Texte -> blocs : {type:'part'|'p', runs:[{t, k:''|'mark'|'note'}]}
+// Texte -> blocs : {type:'part'|'p', runs:[{t, k:''|'mark'|'note', i: place dans le texte}]}
 function parse(src) {
   const out = []; let cur = null;
+  let next = 0;
   for (const line of String(src).replace(/\r\n?/g, '\n').split('\n')) {
+    let at = next + line.length - line.trimStart().length; next += line.length + 1;
     if (!line.trim()) { cur = null; continue; }
     const h = line.match(/^\s*#{1,3}\s+(.+)$/);
     if (h) { out.push({ type: 'part', runs: [{ t: h[1].trim(), k: 'note' }] }); cur = null; continue; }
-    const runs = line.trim().split(/(\*\*[^*]+\*\*|\[[^\]]*\])/).filter(Boolean).map(t =>
-      /^\*\*[^*]+\*\*$/.test(t) ? { t: t.slice(2, -2), k: 'mark' } :
-      /^\[[^\]]*\]$/.test(t) ? { t: t.slice(1, -1), k: 'note' } : { t, k: '' });
+    const runs = line.trim().split(/(\*\*[^*]+\*\*|\[[^\]]*\])/).filter(Boolean).map(t => {
+      const i = at; at += t.length;
+      return /^\*\*[^*]+\*\*$/.test(t) ? { t: t.slice(2, -2), k: 'mark', i: i + 2 } :
+        /^\[[^\]]*\]$/.test(t) ? { t: t.slice(1, -1), k: 'note', i: i + 1 } : { t, k: '', i };
+    });
     if (cur) { cur.runs.push({ t: '\n', k: '' }, ...runs); } else { cur = { type: 'p', runs }; out.push(cur); }
   }
+  return out;
+}
+// Même longueur que l'original : la place trouvée reste juste dans le texte
+const fold = s => Array.from({ length: s.length }, (_, i) => s[i].normalize('NFD')[0].toLowerCase()[0]).join('').replace(/[’‘]/g, "'");
+function search(text, q) {
+  const a = fold(text), b = fold(q), out = []; if (!b) return out;
+  for (let i = a.indexOf(b); i >= 0; i = a.indexOf(b, i + b.length)) out.push(i);
   return out;
 }
 const norm = w => w.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -418,7 +460,7 @@ Quand tu es à l'aise, remplace ce texte par **le tien**.
 const small = Math.min(innerWidth, innerHeight) < 600;
 // Taille conseillée selon la distance de lecture : elle grandit avec la distance
 const DIST = small ? [['Dans la main', 38], ['50 cm', 48], ['1 m', 62]] : [['50 cm', 44], ['1 m', 64], ['2 m', 96], ['3 m', 136]];
-const DEF = { mode: 'wpm', wpm: 140, size: small ? 38 : 64, width: innerWidth < 760 ? 86 : 64, guide: 18, format: 'cam', center: false, notes: true, mx: false, my: false, count: 3, shade: 50, lang: 'fr-FR' };
+const DEF = { mode: 'wpm', wpm: 140, size: small ? 38 : 64, width: innerWidth < 760 ? 86 : 64, guide: 18, format: 'cam', center: false, notes: true, timer: true, mx: false, my: false, count: 3, shade: 50, lang: 'fr-FR' };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 let db = null;
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -432,7 +474,10 @@ let warned = false, saveT = 0;
 function saveNow() {
   clearTimeout(saveT); db.cur = cur.id;
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
-  catch (e) { if (!warned) { warned = true; toast('Ce navigateur ne garde pas les textes. Télécharge-les avant de fermer.'); } }
+  catch (e) {
+    // Plus de place : on sacrifie la plus vieille version, jamais un texte
+    const old = db.scripts.filter(s => s.hist && s.hist.length).sort((a, b) => a.hist[0].t - b.hist[0].t)[0];
+    if (old) { old.hist.shift(); return saveNow(); } if (!warned) { warned = true; toast('Ce navigateur ne garde pas les textes. Télécharge-les avant de fermer.'); } }
 }
 const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); };
 addEventListener('pagehide', saveNow);
@@ -464,10 +509,12 @@ function paint() {
   }
   $('hl').replaceChildren(...out, '\n'); $('hl').scrollTop = $('src').scrollTop;
   $('models').hidden = !!$('src').value;
+  if (!$('find').hidden) look();
 }
 $('src').addEventListener('scroll', () => { $('hl').scrollTop = $('src').scrollTop; });
 function drawList() {
-  $('list').replaceChildren(...db.scripts.map(s => {
+  const q = fold($('filter').value.trim()); $('filter').hidden = db.scripts.length < 6 && !q;
+  $('list').replaceChildren(...db.scripts.filter(s => !q || fold(s.title + ' ' + s.text).includes(q)).map(s => {
     const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('b'), m = document.createElement('small');
     t.textContent = s.title || 'Sans titre'; m.textContent = fmt(countWords(s.text) / set.wpm * 60);
     b.append(t, m); b.setAttribute('aria-current', s === cur);
@@ -488,12 +535,13 @@ function facts() {
   }
 }
 function open(s) {
-  cur = s; $('title').value = s.title; $('src').value = s.text; $('target').value = s.target ? fmt(s.target) : '';
+  cur = s; $('title').value = s.title; $('src').value = s.text = s.text.replace(/\r\n?/g, '\n'); $('target').value = s.target ? fmt(s.target) : '';
   $('src').scrollTop = 0; paint(); drawList(); facts(); save();
 }
 function lib(on) { $('lib').classList.toggle('open', on); $('libBtn').setAttribute('aria-expanded', on); }
 function add(title, text) { const s = { id: uid(), title, text, target: 0 }; db.scripts.unshift(s); open(s); lib(false); return s; }
 
+$('filter').oninput = drawList;
 $('libBtn').onclick = () => { lib(true); $('libX').focus(); }; $('libX').onclick = () => { lib(false); $('libBtn').focus(); };
 $('moreBtn').onclick = () => { const on = $('out').classList.toggle('open'); $('moreBtn').setAttribute('aria-expanded', on); $('moreBtn').textContent = on ? 'Réduire' : 'Régler'; };
 const MODELS = [
@@ -536,7 +584,10 @@ $('file').onchange = async e => {
   add(f.name.replace(/\.[^.]+$/, ''), t);
 };
 $('title').oninput = e => { cur.title = e.target.value; drawList(); save(); };
-$('src').oninput = e => { cur.text = e.target.value; paint(); facts(); drawList(); save(); };
+$('src').oninput = e => {
+  const was = cur.text, last = (cur.hist || []).slice(-1)[0];
+  if (!last || Date.now() - last.t > 120000 || e.target.value.length < was.length * .7) snap(was);
+  cur.text = e.target.value; paint(); facts(); drawList(); save(); };
 function setTarget(v) { cur.target = parseTime(v); const t = cur.target ? fmt(cur.target) : ''; $('target').value = t; $('target2').value = t; facts(); save(); }
 $('target').onchange = e => { const v = e.target.value; setTarget(v); if (v.trim() && !cur.target) toast('Écris la durée comme 1:30.'); };
 $('dl').onclick = () => download(new Blob([cur.text], { type: 'text/plain;charset=utf-8' }), fileName() + '.txt');
@@ -564,6 +615,90 @@ document.querySelectorAll('[data-wrap]').forEach(b => b.onclick = () => {
   if (!document.execCommand('insertText', false, pre + word + post)) { t.setRangeText(pre + word + post); t.dispatchEvent(new Event('input')); }
   t.setSelectionRange(a + pre.length, a + pre.length + word.length);
 });
+/* Anciennes versions d'un texte */
+function snap(text = cur.text) {
+  const h = cur.hist = cur.hist || [];
+  if (!text.trim() || (h.length && h[h.length - 1].x === text)) return false;
+  h.push({ t: Date.now(), x: text }); if (h.length > 30) h.shift();
+  save(); return true;
+}
+let seen = null;
+function drawHist(pick) {
+  const h = (cur.hist || []).slice().reverse(); seen = pick && h.includes(pick) ? pick : h[0] || null;
+  $('hList').replaceChildren(...h.map(v => {
+    const b = document.createElement('button'), m = document.createElement('small'), n = countWords(v.x), d = new Date(v.t);
+    b.textContent = (d.toDateString() === new Date().toDateString() ? 'Aujourd\'hui' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    m.textContent = `${n} mots${v.x === cur.text ? ', version actuelle' : ''}`; b.append(m); b.setAttribute('aria-pressed', v === seen); b.onclick = () => drawHist(v); return b;
+  }));
+  $('hView').textContent = seen ? seen.x : 'Aucune ancienne version pour ce texte. Elles apparaîtront ici dès que tu le liras ou le modifieras.';
+  $('hView').scrollTop = 0; $('hBack').disabled = !seen || seen.x === cur.text;
+}
+$('histBtn').onclick = () => { drawHist(); $('hist').showModal(); };
+$('hKeep').onclick = () => { const ok = snap(); drawHist(); toast(ok ? 'Version gardée.' : 'Cette version est déjà gardée.'); };
+$('hBack').onclick = () => { const x = seen.x; snap(); const was = cur.text; cur.text = x; open(cur); $('hist').close(); toast('Ancienne version remise.', 'Annuler', () => { cur.text = was; open(cur); }); };
+
+/* Chercher et remplacer */
+let hits = [], hit = -1;
+const span = (a, n) => { // place dans le texte -> plage dans le calque coloré
+  const w = document.createTreeWalker($('hl'), NodeFilter.SHOW_TEXT), g = document.createRange(); let at = 0, node, on = false;
+  while ((node = w.nextNode())) {
+    const z = at + node.length;
+    if (!on && a < z) { g.setStart(node, a - at); on = true; }
+    if (on && a + n <= z) { g.setEnd(node, a + n - at); return g; }
+    at = z;
+  }
+  return null;
+};
+function look(to) {
+  const q = $('fQ').value, n = q.length; hits = search($('src').value, q);
+  if (to !== undefined) { hit = hits.findIndex(i => i >= to); if (hit < 0) hit = 0; }
+  hit = hits.length ? Math.min(Math.max(hit, 0), hits.length - 1) : -1;
+  $('fN').textContent = !q ? '' : hits.length ? `${hit + 1} sur ${hits.length}` : 'Aucun';
+  for (const id of ['fUp', 'fDn', 'fOne', 'fAll']) $(id).disabled = !hits.length;
+  if (window.CSS && CSS.highlights && window.Highlight) {
+    CSS.highlights.set('trouve', new Highlight(...hits.slice(0, 500).filter((_, k) => k !== hit).map(i => span(i, n)).filter(Boolean)));
+    CSS.highlights.set('ici', new Highlight(...(hit < 0 ? [] : [span(hits[hit], n)].filter(Boolean))));
+  }
+}
+function show() { // amène le résultat à l'écran
+  if (hit < 0) return; const g = span(hits[hit], $('fQ').value.length); if (!g) return;
+  const a = g.getBoundingClientRect(), b = $('pad').getBoundingClientRect();
+  if (a.top < b.top + 20 || a.bottom > b.bottom - 40) $('src').scrollTop += a.top - b.top - b.height / 3;
+}
+function step(d) { if (!hits.length) return; hit = (hit + d + hits.length) % hits.length; look(); show(); }
+function find(on) {
+  $('find').hidden = !on; $('findBtn').setAttribute('aria-expanded', on);
+  if (on) {
+    const t = $('src'), sel = t.value.slice(t.selectionStart, t.selectionEnd);
+    if (sel && !sel.includes('\n')) $('fQ').value = sel;
+    look(t.selectionStart); show(); $('fQ').focus(); $('fQ').select();
+  } else {
+    if (window.CSS && CSS.highlights) CSS.highlights.clear();
+    $('src').focus(); if (hit >= 0 && hits.length) $('src').setSelectionRange(hits[hit], hits[hit] + $('fQ').value.length);
+  }
+}
+function put(a, z, text) { // passe par la saisie pour garder Ctrl+Z
+  const t = $('src'), back = document.activeElement; t.focus(); t.setSelectionRange(a, z);
+  if (!document.execCommand(text ? 'insertText' : 'delete', false, text)) { t.setRangeText(text, a, z, 'end'); t.dispatchEvent(new Event('input')); }
+  back.focus();
+}
+$('findBtn').onclick = () => find($('find').hidden); $('fX').onclick = () => find(false);
+$('fQ').oninput = () => { look($('src').selectionStart); show(); };
+$('fUp').onclick = () => step(-1); $('fDn').onclick = () => step(1);
+$('fOne').onclick = () => { if (hit < 0) return; const a = hits[hit], x = $('fR').value; put(a, a + $('fQ').value.length, x); look(a + x.length); show(); };
+$('fAll').onclick = () => {
+  const n = hits.length, q = $('fQ').value.length, x = $('fR').value; if (!n) return; snap();
+  let out = '', at = 0; const v = $('src').value; for (const i of hits) { out += v.slice(at, i) + x; at = i + q; }
+  put(0, v.length, out + v.slice(at)); look(); toast(n > 1 ? `${n} passages remplacés.` : '1 passage remplacé.');
+};
+$('find').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); find(false); }
+  else if (e.key === 'Enter' && e.target === $('fQ')) { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'Enter' && e.target === $('fR')) { e.preventDefault(); $('fOne').click(); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'f' && !$('write').hidden && !document.querySelector('dialog[open]')) { e.preventDefault(); find(true); }
+});
 $('helpBtn').onclick = () => $('help').showModal();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
@@ -573,10 +708,11 @@ const ICON_PLAY = '<svg class="i" aria-hidden="true"><use href="#i-play"/></svg>
 const R = $('read'), roll = $('roll'), stage = $('stage'), root = document.documentElement;
 let stream = null, recorder = null, takes = [], analyser = null;
 let reading = false, playing = false, counting = 0, drag = null, pos = 0, end = 1, elapsed = 0, last = 0, idleT = 0, ramp = 0;
+let wordAt = [], resume = null;
 let words = [], toks = [], tokWord = [], parts = [], said = 0, goal = 0, nSpoken = 0;
 
 function build() {
-  words = []; toks = []; tokWord = []; parts = []; nSpoken = 0;
+  words = []; wordAt = []; toks = []; tokWord = []; parts = []; nSpoken = 0;
   roll.replaceChildren(...parse(cur.text).map(b => {
     if (b.type === 'part') { const h = document.createElement('h2'); h.textContent = b.runs[0].t; parts.push(h); return h; }
     const p = document.createElement('p');
@@ -585,11 +721,13 @@ function build() {
       if (r.t === '\n') { p.append(document.createElement('br')); continue; }
       if (r.k === 'note') { const s = document.createElement('span'); s.className = 'note'; s.textContent = r.t; if (p.className) s.style.fontSize = '1em'; p.append(s); continue; }
       const box = r.k === 'mark' ? document.createElement('mark') : p;
+      let at = r.i;
       for (const w of r.t.split(/(\s+)/)) {
+        const here = at; at += w.length;
         if (!isWord(w)) { box.append(w); continue; }
         const s = document.createElement('span'); s.textContent = w; box.append(s); nSpoken++;
         for (const k of tokens(w)) { toks.push(k); tokWord.push(words.length); }
-        words.push(s);
+        words.push(s); wordAt.push(here);
       }
       if (box !== p) p.append(box);
     }
@@ -685,16 +823,26 @@ function speed(d) {
 }
 function enter(film) {
   if (!countWords(cur.text)) return;
-  saveNow(); $('toast').hidden = true;
+  snap(); saveNow(); $('toast').hidden = true;
   $('write').hidden = true; R.hidden = false; reading = true; pos = 0; elapsed = 0;
   build(); apply(); setSaid(0); awake(true); last = performance.now(); requestAnimationFrame(tick); $('play').focus({ preventScroll: true });
   if (film === true) camOn();
+  const k = resume && resume.id === cur.id ? Math.min(resume.k, words.length - 1) : 0; resume = null;
+  if (k > 0) toast('Départ du début.', 'Reprendre où j\'étais', () => { if (!reading || recorder) return; stop(); pos = top(words[k]); syncSaid(); draw(); });
 }
+// Mot placé sur la ligne à lire
+function wordHere() { const y = pos + set.size * .3; let k = words.findIndex(w => top(w) + w.offsetHeight > y); return k < 0 ? words.length - 1 : k; }
 function leave() {
   if (recorder) return toast('Arrête d\'abord le film.');
-  stop(); panel(false); camOff(); awake(false); reading = false;
+  stop(); panel(false);
+  const k = pos > 1 ? wordHere() : 0, at = wordAt[k];
+  camOff(); awake(false); reading = false;
   if (document.fullscreenElement) document.exitFullscreen();
-  R.hidden = true; $('write').hidden = false; open(cur); $('go').focus();
+  R.hidden = true; $('write').hidden = false; open(cur); resume = k ? { id: cur.id, k } : null;
+  if (k) { // le curseur arrive sur le mot où la lecture s'est arrêtée
+    const t = $('src'), g = span(at, 1); t.focus({ preventScroll: true }); t.setSelectionRange(at, at + words[k].textContent.length);
+    if (g) t.scrollTop = g.getBoundingClientRect().top - $('hl').getBoundingClientRect().top + $('hl').scrollTop - t.clientHeight / 3;
+  } else $('go').focus();
 }
 function panel(on) { $('panel').hidden = !on; $('setBtn').setAttribute('aria-expanded', on); wake(); }
 
@@ -705,7 +853,7 @@ function apply() {
   st.setProperty('--size', (stream && set.format === 'vert' ? Math.min(set.size, Math.round(fw * .105)) : set.size) + 'px'); st.setProperty('--width', (stream && set.format === 'vert' ? Math.max(set.width, 84) : set.width) + '%'); st.setProperty('--guide', set.guide + '%');
   st.setProperty('--shade', set.shade / 100);;
   stage.classList.toggle('mx', set.mx); stage.classList.toggle('my', set.my);
-  roll.classList.toggle('center', set.center); R.classList.toggle('nonotes', !set.notes);
+  roll.classList.toggle('center', set.center); R.classList.toggle('nonotes', !set.notes); R.classList.toggle('notime', !set.timer);
   document.querySelectorAll('[data-k]').forEach(el => {
     const k = el.dataset.k;
     if (el.type === 'checkbox') el.checked = set[k]; else el.value = set[k];
@@ -772,6 +920,7 @@ document.addEventListener('keydown', e => {
   else if (l === 'g') { set.guide = clamp(set.guide + (e.shiftKey ? -3 : 3), 5, 65); apply(); }
   else if (l === 'm') { set.mx = !set.mx; apply(); } else if (l === 'v') { set.my = !set.my; apply(); }
   else if (l === 'n') { set.notes = !set.notes; apply(); }
+  else if (l === 't') { set.timer = !set.timer; apply(); }
   else if (l === 'f') full(); else if (l === 'e') leave();
   else if (l === 'r' || k === 'Home') reset(); else if (k === 'End') jump(end);
   else if (/^Digit[1-9]$/.test(e.code)) { const p = parts[e.code[5] - 1]; if (p) { pos = top(p); syncSaid(); draw(); } } // marche aussi sur clavier AZERTY
@@ -918,7 +1067,7 @@ addEventListener('beforeunload', e => { if (recorder || takes.some(t => !t.saved
 /* ---------- Départ ---------- */
 open(cur); apply();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.Teleprompteur = { parseTime, parse, countWords, tokens, follow, etat: () => ({ prises: takes.length, niveau: loud, pos, end, elapsed, playing, said, total: total(), mots: toks.length }) };
+window.Teleprompteur = { parseTime, parse, countWords, tokens, follow, search, etat: () => ({ prises: takes.length, niveau: loud, pos, end, elapsed, playing, said, total: total(), mots: toks.length }) };
 })();
 </script>
 </body>
